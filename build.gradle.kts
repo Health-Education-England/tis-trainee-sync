@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "uk.nhs.hee.tis.trainee"
-version = "1.26.0"
+version = "1.27.0"
 
 configurations {
   compileOnly {
@@ -58,7 +58,11 @@ dependencies {
 
   implementation("org.springframework.cloud:spring-cloud-starter-bootstrap")
 
-  implementation(libs.bundles.mongock)
+  implementation(platform(libs.flamingock.bom))
+  implementation(libs.bundles.flamingock)
+
+  annotationProcessor(platform(libs.flamingock.bom))
+  annotationProcessor(libs.bundles.flamingock.processors)
 }
 
 checkstyle {
@@ -108,6 +112,7 @@ testing {
         implementation("org.testcontainers:junit-jupiter")
         implementation("org.testcontainers:mongodb")
         implementation("com.redis:testcontainers-redis")
+        implementation(libs.flamingock.springboot.test.support)
       }
 
       targets {

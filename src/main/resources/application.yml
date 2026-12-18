@@ -32,9 +32,6 @@ spring:
         database: 1
         time-to-live: ${REDIS_REQUEST_TTL:4}
 
-mongock:
-  migration-scan-package: uk.nhs.hee.tis.trainee.sync.migration
-
 application:
   aws:
     sns:

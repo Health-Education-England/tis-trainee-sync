@@ -1,4 +1,4 @@
-mongock:
+flamingock:
   enabled: false
 
 spring:
