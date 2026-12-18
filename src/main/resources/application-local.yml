@@ -36,6 +36,8 @@ application:
       programme-membership: ${local.sqs-path}/tis-trainee-sync-local-programme-membership
       record: ${local.sqs-path}/tis-trainee-sync-local-record
       request: ${local.sqs-path}/tis-trainee-sync-local-data-request
+  mongock:
+    empty-origin-allowed: true
 
 local:
   account-id: "000000000000"
