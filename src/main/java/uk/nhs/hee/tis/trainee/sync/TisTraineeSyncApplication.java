@@ -21,14 +21,18 @@
 
 package uk.nhs.hee.tis.trainee.sync;
 
-import io.mongock.runner.springboot.EnableMongock;
+import io.flamingock.api.annotations.EnableFlamingock;
+import io.flamingock.support.mongock.annotations.MongockSupport;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.cache.annotation.EnableCaching;
 
 @EnableCaching
-@EnableMongock
+@EnableFlamingock
+@MongockSupport(
+    targetSystem = "mongo-main",
+    emptyOriginAllowed = "${application.mongock.empty-origin-allowed:false}")
 @SpringBootApplication
 @ConfigurationPropertiesScan
 public class TisTraineeSyncApplication {
