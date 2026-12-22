@@ -1,6 +1,7 @@
 package uk.nhs.hee.tis.trainee.sync.migration;
 
 import static io.flamingock.internal.common.core.response.data.ChangeStatus.ALREADY_APPLIED;
+import static io.flamingock.internal.common.core.response.data.ChangeStatus.APPLIED;
 import static io.flamingock.support.domain.AuditEntryDefinition.APPLIED;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.allOf;
@@ -101,23 +102,36 @@ class DatabaseMigrationIntegrationTest {
 
   @Test
   void shouldApplyOutstandingLegacyMigrations() {
-    Document legacyEntry = new Document("executionId", "legacy-execution")
-        .append("changeId", "rebuildResponsibleOfficerTables")
+    Document legacyBeforeEntry = new Document("executionId", "legacy-execution")
+        .append("changeId", "copyProgrammeMembershipToCurriculumMembership_before")
         .append("author", "tis-trainee-team")
         .append("timestamp", new Date())
         .append("state", "EXECUTED")
         .append("type", "EXECUTION")
-        .append("changeLogClass", RebuildResponsibleOfficerTables.class.getName())
+        .append("changeLogClass", CopyProgrammeMembershipToCurriculumMembership.class.getName())
         .append("changeSetMethod", "migrate")
         .append("executionMillis", 1L)
         .append("executionHostname", "localhost")
         .append("systemChange", false);
-    mongoTemplate.getCollection("mongockChangeLog").insertOne(legacyEntry);
+    Document legacyEntry = new Document("executionId", "legacy-execution")
+        .append("changeId", "copyProgrammeMembershipToCurriculumMembership")
+        .append("author", "tis-trainee-team")
+        .append("timestamp", new Date())
+        .append("state", "EXECUTED")
+        .append("type", "EXECUTION")
+        .append("changeLogClass", CopyProgrammeMembershipToCurriculumMembership.class.getName())
+        .append("changeSetMethod", "migrate")
+        .append("executionMillis", 1L)
+        .append("executionHostname", "localhost")
+        .append("systemChange", false);
+    mongoTemplate.getCollection("mongockChangeLog")
+        .insertMany(List.of(legacyBeforeEntry, legacyEntry));
 
     testSupport
         .givenBuilderFromContext()
         .whenRun()
         .thenExpectAuditFinalStateSequence(
+            APPLIED("copyProgrammeMembershipToCurriculumMembership"),
             APPLIED("rebuildResponsibleOfficerTables")
         )
         .verify();
@@ -126,7 +140,7 @@ class DatabaseMigrationIntegrationTest {
     assertThat("Unexpected result", responseData, notNullValue());
 
     assertThat("Unexpected total stage count.", responseData.getTotalStages(), is(2));
-    assertThat("Unexpected total change count.", responseData.getTotalChanges(), is(2));
+    assertThat("Unexpected total change count.", responseData.getTotalChanges(), is(4));
 
     StageResult systemStage = getStageResult(responseData, "flamingock-system-stage");
     ChangeResult systemChange = systemStage.getChanges().get(0);
@@ -139,8 +153,16 @@ class DatabaseMigrationIntegrationTest {
 
     assertThat("Unexpected changes.", legacyChanges, containsInRelativeOrder(
         allOf(
-            hasProperty("changeId", is("rebuildResponsibleOfficerTables")),
+            hasProperty("changeId", is("copyProgrammeMembershipToCurriculumMembership_before")),
             hasProperty("status", is(ALREADY_APPLIED))
+        ),
+        allOf(
+            hasProperty("changeId", is("copyProgrammeMembershipToCurriculumMembership")),
+            hasProperty("status", is(ALREADY_APPLIED))
+        ),
+        allOf(
+            hasProperty("changeId", is("rebuildResponsibleOfficerTables")),
+            hasProperty("status", is(APPLIED))
         )
     ));
   }

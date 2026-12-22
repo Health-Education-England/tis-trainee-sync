@@ -40,7 +40,7 @@ import uk.nhs.hee.tis.trainee.sync.model.UserRole;
  * Recreate ResponsibleOfficer-related collections.
  */
 @Slf4j
-@ChangeUnit(id = "rebuildResponsibleOfficerTables", order = "1")
+@ChangeUnit(id = "rebuildResponsibleOfficerTables", order = "1", transactional = false)
 public class RebuildResponsibleOfficerTables {
 
   private static final String HEE_USER_COLLECTION = "heeUser";
