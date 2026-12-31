@@ -30,14 +30,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static uk.nhs.hee.tis.trainee.sync.service.FifoMessagingService.MESSAGE_GROUP_ID_HEADER;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.messaging.Message;
+import tools.jackson.databind.ObjectMapper;
 
 class DataRequestServiceTest {
 
@@ -57,7 +56,7 @@ class DataRequestServiceTest {
   }
 
   @Test
-  void shouldSendRequestViaMessage() throws JsonProcessingException {
+  void shouldSendRequestViaMessage() {
     Map<String, String> whereMapForPost = Map.of("id", ID);
     testObj.sendRequest("Post", whereMapForPost);
 
@@ -79,7 +78,7 @@ class DataRequestServiceTest {
   }
 
   @Test
-  void shouldSendWhereMapRequestViaMessage() throws JsonProcessingException {
+  void shouldSendWhereMapRequestViaMessage() {
     Map<String, String> whereMapForPlacementSpecialty = Map
         .of("placementId", ID, "placementSpecialtyType", "PRIMARY");
     testObj.sendRequest("PlacementSpecialty", whereMapForPlacementSpecialty);

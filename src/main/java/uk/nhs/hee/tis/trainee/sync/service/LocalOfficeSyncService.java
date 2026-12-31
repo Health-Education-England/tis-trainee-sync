@@ -23,12 +23,11 @@ package uk.nhs.hee.tis.trainee.sync.service;
 
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.DELETE;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.Map;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import uk.nhs.hee.tis.trainee.sync.model.Dbc;
+import tools.jackson.core.JacksonException;
 import uk.nhs.hee.tis.trainee.sync.model.LocalOffice;
 import uk.nhs.hee.tis.trainee.sync.model.Record;
 import uk.nhs.hee.tis.trainee.sync.repository.LocalOfficeRepository;
@@ -119,7 +118,7 @@ public class LocalOfficeSyncService implements SyncService {
         requestCacheService.addItemToCache(LocalOffice.ENTITY_NAME, value,
             dataRequestService.sendRequest("reference", LocalOffice.ENTITY_NAME,
                 Map.of(key, value)));
-      } catch (JsonProcessingException e) {
+      } catch (JacksonException e) {
         log.error("Error while trying to retrieve a LocalOffice", e);
       }
     } else {

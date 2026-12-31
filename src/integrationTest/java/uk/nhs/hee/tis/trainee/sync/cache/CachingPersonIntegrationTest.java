@@ -48,9 +48,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.mongodb.MongoDBContainer;
 import uk.nhs.hee.tis.trainee.sync.DockerImageNames;
 import uk.nhs.hee.tis.trainee.sync.config.MongoConfiguration;
 import uk.nhs.hee.tis.trainee.sync.model.Operation;
@@ -69,7 +69,7 @@ class CachingPersonIntegrationTest {
   @Container
   @ServiceConnection
   private static final MongoDBContainer mongoContainer = new MongoDBContainer(
-      DockerImageNames.MONGO);
+      DockerImageNames.MONGO).withReplicaSet();
 
   @Container
   private static final RedisContainer redisContainer = new RedisContainer(DockerImageNames.REDIS);

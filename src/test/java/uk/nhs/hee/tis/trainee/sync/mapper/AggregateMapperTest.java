@@ -25,10 +25,6 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.lang.reflect.Field;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -42,6 +38,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.data.util.ReflectionUtils;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 import uk.nhs.hee.tis.trainee.sync.dto.AggregateCurriculumMembershipDto;
 import uk.nhs.hee.tis.trainee.sync.dto.AggregateProgrammeMembershipDto;
 import uk.nhs.hee.tis.trainee.sync.dto.ConditionsOfJoiningDto;
@@ -317,7 +316,7 @@ class AggregateMapperTest {
   }
 
   @Test
-  void shouldMapAggregateProgrammeMembershipToRecord() throws JsonProcessingException {
+  void shouldMapAggregateProgrammeMembershipToRecord() {
     var curriculumMembership1 = new AggregateCurriculumMembershipDto();
     curriculumMembership1.setCurriculumTisId(CURRICULUM_ID);
     curriculumMembership1.setCurriculumName(CURRICULUM_NAME);
@@ -400,9 +399,9 @@ class AggregateMapperTest {
     assertThat("Unexpected training pathway.", recordData.get("trainingPathway"),
         is("trainingPathway1"));
 
-    ObjectMapper objectMapper = new ObjectMapper()
-        .registerModule(new JavaTimeModule())
-        .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    ObjectMapper objectMapper = JsonMapper.builder()
+        .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+        .build();
 
     String curricula = objectMapper.writeValueAsString(
         List.of(curriculumMembership1, curriculumMembership2));

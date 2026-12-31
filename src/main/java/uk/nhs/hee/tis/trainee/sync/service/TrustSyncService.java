@@ -23,11 +23,11 @@ package uk.nhs.hee.tis.trainee.sync.service;
 
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.DELETE;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.Map;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 import uk.nhs.hee.tis.trainee.sync.model.Record;
 import uk.nhs.hee.tis.trainee.sync.model.Trust;
 import uk.nhs.hee.tis.trainee.sync.repository.TrustRepository;
@@ -81,7 +81,7 @@ public class TrustSyncService implements SyncService {
       try {
         requestCacheService.addItemToCache(Trust.ENTITY_NAME, id,
             dataRequestService.sendRequest("reference", Trust.ENTITY_NAME, Map.of("id", id)));
-      } catch (JsonProcessingException e) {
+      } catch (JacksonException e) {
         log.error("Error while trying to retrieve a Trust", e);
       }
     } else {

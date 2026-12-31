@@ -21,13 +21,13 @@
 
 package uk.nhs.hee.tis.trainee.sync.event;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import io.awspring.cloud.sqs.annotation.SqsListener;
 import jakarta.validation.Valid;
 import java.util.Collections;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
+import tools.jackson.core.JacksonException;
 import uk.nhs.hee.tis.trainee.sync.model.Person;
 import uk.nhs.hee.tis.trainee.sync.service.DataRequestService;
 
@@ -49,10 +49,10 @@ public class ProfileCreatedEventListener {
    * Requests associated Person data when a profile is created.
    *
    * @param event The incoming event.
-   * @throws JsonProcessingException If the event's id could not be processed.
+   * @throws JacksonException If the event's id could not be processed.
    */
   @SqsListener("${application.aws.sqs.profile-created}")
-  void getEvent(@Valid ProfileCreatedEvent event) throws JsonProcessingException {
+  void getEvent(@Valid ProfileCreatedEvent event) {
     String id = event.getTraineeTisId();
     log.info("Profile created event received for trainee ID '{}'.", id);
 

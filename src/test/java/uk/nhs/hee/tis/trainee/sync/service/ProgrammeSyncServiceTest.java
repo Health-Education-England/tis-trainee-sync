@@ -44,7 +44,6 @@ import static uk.nhs.hee.tis.trainee.sync.model.Operation.DELETE;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.LOOKUP;
 import static uk.nhs.hee.tis.trainee.sync.model.Programme.ENTITY_NAME;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -55,6 +54,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.mongodb.core.mapping.event.AfterSaveEvent;
+import tools.jackson.core.JacksonException;
 import uk.nhs.hee.tis.trainee.sync.model.Operation;
 import uk.nhs.hee.tis.trainee.sync.model.Programme;
 import uk.nhs.hee.tis.trainee.sync.model.Record;
@@ -117,8 +117,7 @@ class ProgrammeSyncServiceTest {
   }
 
   @Test
-  void shouldRequestMissingProgrammeWhenOperationLookupAndProgrammeNotFound()
-      throws JsonProcessingException {
+  void shouldRequestMissingProgrammeWhenOperationLookupAndProgrammeNotFound() {
     programme.setOperation(LOOKUP);
     when(repository.findById(ID)).thenReturn(Optional.empty());
 
@@ -220,14 +219,14 @@ class ProgrammeSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenNotAlreadyRequested() throws JsonProcessingException {
+  void shouldSendRequestWhenNotAlreadyRequested() {
     when(requestCacheService.isItemInCache(Programme.ENTITY_NAME, ID)).thenReturn(false);
     service.request(ID);
     verify(dataRequestService).sendRequest("Programme", whereMap);
   }
 
   @Test
-  void shouldNotSendRequestWhenAlreadyRequested() throws JsonProcessingException {
+  void shouldNotSendRequestWhenAlreadyRequested() {
     when(requestCacheService.isItemInCache(Programme.ENTITY_NAME, ID)).thenReturn(true);
     service.request(ID);
     verify(dataRequestService, never()).sendRequest("Programme", whereMap);
@@ -235,7 +234,7 @@ class ProgrammeSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenSyncedBetweenRequests() throws JsonProcessingException {
+  void shouldSendRequestWhenSyncedBetweenRequests() {
     when(requestCacheService.isItemInCache(Programme.ENTITY_NAME, ID)).thenReturn(false);
     service.request(ID);
     verify(requestCacheService).addItemToCache(eq(Programme.ENTITY_NAME), eq(ID), any());
@@ -249,7 +248,7 @@ class ProgrammeSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenRequestedDifferentIds() throws JsonProcessingException {
+  void shouldSendRequestWhenRequestedDifferentIds() {
     service.request(ID);
     service.request("140");
     verify(dataRequestService, atMostOnce()).sendRequest("Programme", whereMap);
@@ -257,8 +256,8 @@ class ProgrammeSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenFirstRequestFails() throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldSendRequestWhenFirstRequestFails() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyMap());
 
     service.request(ID);
@@ -268,14 +267,14 @@ class ProgrammeSyncServiceTest {
   }
 
   @Test
-  void shouldCatchJsonProcessingExceptionIfThrown() throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldCatchJacksonExceptionIfThrown() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyMap());
     assertDoesNotThrow(() -> service.request(ID));
   }
 
   @Test
-  void shouldThrowAnExceptionIfNotJsonProcessingException() throws JsonProcessingException {
+  void shouldThrowAnExceptionIfNotJacksonException() {
     IllegalStateException illegalStateException = new IllegalStateException("error");
     doThrow(illegalStateException).when(dataRequestService).sendRequest(anyString(),
         anyMap());

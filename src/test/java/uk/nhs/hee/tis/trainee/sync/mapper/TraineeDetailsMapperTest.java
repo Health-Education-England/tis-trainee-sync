@@ -26,10 +26,6 @@ import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.springframework.test.util.AssertionErrors.assertTrue;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.lang.reflect.Field;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +33,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.util.ReflectionUtils;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 import uk.nhs.hee.tis.trainee.sync.dto.HeeUserDto;
 import uk.nhs.hee.tis.trainee.sync.dto.TraineeDetailsDto;
 import uk.nhs.hee.tis.trainee.sync.mapper.util.TraineeDetailsUtil;
@@ -167,7 +166,7 @@ class TraineeDetailsMapperTest {
   }
 
   @Test
-  void shouldMapResponsibleOfficer() throws JsonProcessingException {
+  void shouldMapResponsibleOfficer() {
     HeeUserDto roDto = new HeeUserDto();
     roDto.setFirstName(RO_FIRST_NAME);
     roDto.setLastName(RO_LAST_NAME);
@@ -175,9 +174,9 @@ class TraineeDetailsMapperTest {
     roDto.setGmcId(RO_GMC);
     roDto.setPhoneNumber(RO_PHONE);
 
-    ObjectMapper objectMapper = new ObjectMapper()
-        .registerModule(new JavaTimeModule())
-        .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    ObjectMapper objectMapper = JsonMapper.builder()
+        .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+        .build();
 
     Record recrd = new Record();
     recrd.setData(Map.of("responsibleOfficer", objectMapper.writeValueAsString(roDto)));

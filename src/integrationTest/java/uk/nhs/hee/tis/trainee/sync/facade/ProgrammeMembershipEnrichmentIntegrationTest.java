@@ -27,8 +27,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.redis.testcontainers.RedisContainer;
 import io.awspring.cloud.autoconfigure.sqs.SqsAutoConfiguration;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
@@ -53,10 +51,11 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.client.RestTemplate;
-import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.mongodb.MongoDBContainer;
 import software.amazon.awssdk.services.sns.SnsClient;
+import tools.jackson.databind.ObjectMapper;
 import uk.nhs.hee.tis.trainee.sync.DockerImageNames;
 import uk.nhs.hee.tis.trainee.sync.dto.TraineeDetailsDto;
 import uk.nhs.hee.tis.trainee.sync.event.CurriculumEventListener;
@@ -112,7 +111,7 @@ class ProgrammeMembershipEnrichmentIntegrationTest {
   @Container
   @ServiceConnection
   private static final MongoDBContainer mongoContainer = new MongoDBContainer(
-      DockerImageNames.MONGO);
+      DockerImageNames.MONGO).withReplicaSet();
 
   @Container
   @ServiceConnection
@@ -232,8 +231,7 @@ class ProgrammeMembershipEnrichmentIntegrationTest {
   }
 
   @Test
-  void shouldRequestMissingCurriculumWhenTriggeredByProgrammeMembership()
-      throws JsonProcessingException {
+  void shouldRequestMissingCurriculumWhenTriggeredByProgrammeMembership() {
     curriculumRepository.deleteById(CURRICULUM_ID);
 
     enricher.enrich(programmeMembership);
@@ -248,8 +246,7 @@ class ProgrammeMembershipEnrichmentIntegrationTest {
   }
 
   @Test
-  void shouldRequestMissingSpecialtyWhenTriggeredByProgrammeMembership()
-      throws JsonProcessingException {
+  void shouldRequestMissingSpecialtyWhenTriggeredByProgrammeMembership() {
     specialtyRepository.deleteById(SPECIALTY_ID);
 
     enricher.enrich(programmeMembership);
@@ -264,8 +261,7 @@ class ProgrammeMembershipEnrichmentIntegrationTest {
   }
 
   @Test
-  void shouldRequestMissingCurriculumMembershipWhenTriggeredByProgrammeMembership()
-      throws JsonProcessingException {
+  void shouldRequestMissingCurriculumMembershipWhenTriggeredByProgrammeMembership() {
     curriculumMembershipRepository.deleteById(CURRICULUM_MEMBERSHIP_ID);
 
     enricher.enrich(programmeMembership);
@@ -287,8 +283,7 @@ class ProgrammeMembershipEnrichmentIntegrationTest {
   }
 
   @Test
-  void shouldRequestMissingProgrammeWhenTriggeredByProgrammeMembership()
-      throws JsonProcessingException {
+  void shouldRequestMissingProgrammeWhenTriggeredByProgrammeMembership() {
     programmeRepository.deleteById(PROGRAMME_ID);
 
     enricher.enrich(programmeMembership);

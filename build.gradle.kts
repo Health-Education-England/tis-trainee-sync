@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "uk.nhs.hee.tis.trainee"
-version = "1.27.1"
+version = "1.27.2"
 
 configurations {
   compileOnly {
@@ -34,7 +34,8 @@ dependencies {
   implementation("org.springframework.boot:spring-boot-starter-data-mongodb")
   implementation("org.springframework.boot:spring-boot-starter-actuator")
   implementation("org.springframework.boot:spring-boot-starter-validation")
-  implementation("org.springframework.boot:spring-boot-starter-web")
+  implementation("org.springframework.boot:spring-boot-starter-webmvc")
+  implementation("org.springframework.boot:spring-boot-starter-restclient")
   implementation("org.springframework.boot:spring-boot-starter-cache")
   implementation("org.springframework.boot:spring-boot-starter-data-redis")
 
@@ -90,27 +91,21 @@ sonarqube {
 
 testing {
   suites {
-    configureEach {
-      if (this is JvmTestSuite) {
-        useJUnitJupiter()
-        dependencies {
-          implementation(project())
-          implementation("org.springframework.boot:spring-boot-starter-test")
-        }
-      }
-    }
-
     val test = getByName<JvmTestSuite>("test") {
+      useJUnitJupiter()
       dependencies {
+        implementation("org.springframework.boot:spring-boot-starter-test")
         annotationProcessor(libs.mapstruct.processor)
       }
     }
 
     register<JvmTestSuite>("integrationTest") {
       dependencies {
+        implementation(project())
+        implementation("org.springframework.boot:spring-boot-starter-webmvc-test")
         implementation("org.springframework.boot:spring-boot-testcontainers")
-        implementation("org.testcontainers:junit-jupiter")
-        implementation("org.testcontainers:mongodb")
+        implementation("org.testcontainers:testcontainers-junit-jupiter")
+        implementation("org.testcontainers:testcontainers-mongodb")
         implementation("com.redis:testcontainers-redis")
         implementation(libs.flamingock.springboot.test.support)
       }

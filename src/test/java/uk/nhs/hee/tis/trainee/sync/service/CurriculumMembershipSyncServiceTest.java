@@ -45,7 +45,6 @@ import static uk.nhs.hee.tis.trainee.sync.model.CurriculumMembership.ENTITY_NAME
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.DELETE;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.LOOKUP;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
@@ -58,6 +57,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.mongodb.core.mapping.event.AfterSaveEvent;
+import tools.jackson.core.JacksonException;
 import uk.nhs.hee.tis.trainee.sync.model.CurriculumMembership;
 import uk.nhs.hee.tis.trainee.sync.model.Operation;
 import uk.nhs.hee.tis.trainee.sync.model.Record;
@@ -144,8 +144,7 @@ class CurriculumMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldRequestMissingCurriculumMembershipWhenOperationLookupAndCurriculumMembershipNotFound()
-      throws JsonProcessingException {
+  void shouldRequestCurriculumMembershipWhenLookupAndNotFound() {
     curriculumMembership.setOperation(LOOKUP);
     curriculumMembership.setData(Map.of("programmeMembershipUuid", PROGRAMME_MEMBERSHIP_ID));
     when(repository.findById(ID)).thenReturn(Optional.empty());
@@ -338,8 +337,7 @@ class CurriculumMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestForProgrammeMembershipWhenNotAlreadyRequested()
-      throws JsonProcessingException {
+  void shouldSendRequestForProgrammeMembershipWhenNotAlreadyRequested() {
     when(requestCacheService.isItemInCache(ENTITY_NAME, PROGRAMME_MEMBERSHIP_ID))
         .thenReturn(false);
     service.requestForProgrammeMembership(PROGRAMME_MEMBERSHIP_ID);
@@ -347,8 +345,7 @@ class CurriculumMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldNotSendRequestForProgrammeMembershipWhenAlreadyRequested()
-      throws JsonProcessingException {
+  void shouldNotSendRequestForProgrammeMembershipWhenAlreadyRequested() {
     when(requestCacheService.isItemInCache(ENTITY_NAME, PROGRAMME_MEMBERSHIP_ID))
         .thenReturn(true);
     service.requestForProgrammeMembership(PROGRAMME_MEMBERSHIP_ID);
@@ -357,8 +354,7 @@ class CurriculumMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestForProgrammeMembershipWhenSyncedBetweenRequests()
-      throws JsonProcessingException {
+  void shouldSendRequestForProgrammeMembershipWhenSyncedBetweenRequests() {
     when(requestCacheService.isItemInCache(ENTITY_NAME, PROGRAMME_MEMBERSHIP_ID))
         .thenReturn(false);
     service.requestForProgrammeMembership(PROGRAMME_MEMBERSHIP_ID);
@@ -374,8 +370,7 @@ class CurriculumMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestForProgrammeMembershipWhenRequestedDifferentIds()
-      throws JsonProcessingException {
+  void shouldSendRequestForProgrammeMembershipWhenRequestedDifferentIds() {
     service.requestForProgrammeMembership(PROGRAMME_MEMBERSHIP_ID);
     service.requestForProgrammeMembership(PROGRAMME_MEMBERSHIP_ID_2);
     verify(dataRequestService, atMostOnce()).sendRequest("CurriculumMembership", whereMapPmUuid1);
@@ -383,9 +378,8 @@ class CurriculumMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestForProgrammeMembershipWhenFirstRequestFails()
-      throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldSendRequestForProgrammeMembershipWhenFirstRequestFails() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyMap());
 
     service.requestForProgrammeMembership(PROGRAMME_MEMBERSHIP_ID);
@@ -396,16 +390,14 @@ class CurriculumMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldCatchJsonProcessingExceptionIfThrownWhenRequestingForProgrammeMembership()
-      throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldCatchJacksonExceptionIfThrownWhenRequestingForProgrammeMembership() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyMap());
     assertDoesNotThrow(() -> service.requestForProgrammeMembership(ID));
   }
 
   @Test
-  void shouldThrowAnExceptionIfNotJsonProcessingExceptionWhenRequestingForProgrammeMembership()
-      throws JsonProcessingException {
+  void shouldThrowAnExceptionIfNotJacksonExceptionWhenRequestingForProgrammeMembership() {
     IllegalStateException illegalStateException = new IllegalStateException("error");
     doThrow(illegalStateException).when(dataRequestService).sendRequest(anyString(),
         anyMap());

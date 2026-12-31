@@ -21,11 +21,6 @@
 
 package uk.nhs.hee.tis.trainee.sync.mapper;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +31,10 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants.ComponentModel;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 import uk.nhs.hee.tis.trainee.sync.dto.AggregateCurriculumMembershipDto;
 import uk.nhs.hee.tis.trainee.sync.dto.AggregateProgrammeMembershipDto;
 import uk.nhs.hee.tis.trainee.sync.model.ConditionsOfJoining;
@@ -114,11 +113,12 @@ public interface AggregateMapper {
    *
    * @param aggregateProgrammeMembershipDto The ProgrammeMembershipDto to map.
    * @return The mapped Record.
+   * @throws tools.jackson.core.JacksonException if nested data cannot be serialized.
    */
   default Record toRecord(AggregateProgrammeMembershipDto aggregateProgrammeMembershipDto) {
-    ObjectMapper objectMapper = new ObjectMapper()
-        .registerModule(new JavaTimeModule())
-        .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    ObjectMapper objectMapper = JsonMapper.builder()
+        .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+        .build();
 
     // Remove the curricula as it must be mapped separately.
     var curricula = aggregateProgrammeMembershipDto.getCurricula();
@@ -134,18 +134,12 @@ public interface AggregateMapper {
         new TypeReference<>() {
         });
 
-    try {
-      // Restore the DTO to its original state and set the curricula and conditions of joining
-      // record data.
-      aggregateProgrammeMembershipDto.setCurricula(curricula);
-      recordData.put("curricula", objectMapper.writeValueAsString(curricula));
-      aggregateProgrammeMembershipDto.setConditionsOfJoining(conditionsOfJoining);
-      recordData.put("conditionsOfJoining", objectMapper.writeValueAsString(conditionsOfJoining));
-      aggregateProgrammeMembershipDto.setResponsibleOfficer(responsibleOfficer);
-      recordData.put("responsibleOfficer", objectMapper.writeValueAsString(responsibleOfficer));
-    } catch (JsonProcessingException e) {
-      throw new RuntimeException(e);
-    }
+    aggregateProgrammeMembershipDto.setCurricula(curricula);
+    recordData.put("curricula", objectMapper.writeValueAsString(curricula));
+    aggregateProgrammeMembershipDto.setConditionsOfJoining(conditionsOfJoining);
+    recordData.put("conditionsOfJoining", objectMapper.writeValueAsString(conditionsOfJoining));
+    aggregateProgrammeMembershipDto.setResponsibleOfficer(responsibleOfficer);
+    recordData.put("responsibleOfficer", objectMapper.writeValueAsString(responsibleOfficer));
 
     Record programmeMembershipRecord = new Record();
     programmeMembershipRecord.setData(recordData);

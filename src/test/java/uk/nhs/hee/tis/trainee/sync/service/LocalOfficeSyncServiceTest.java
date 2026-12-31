@@ -41,13 +41,13 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.DELETE;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import tools.jackson.core.JacksonException;
 import uk.nhs.hee.tis.trainee.sync.model.LocalOffice;
 import uk.nhs.hee.tis.trainee.sync.model.Operation;
 import uk.nhs.hee.tis.trainee.sync.model.Record;
@@ -190,7 +190,7 @@ class LocalOfficeSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenNotAlreadyRequested() throws JsonProcessingException {
+  void shouldSendRequestWhenNotAlreadyRequested() {
     when(requestCacheService.isItemInCache(LocalOffice.ENTITY_NAME, ABBR)).thenReturn(false);
     service.requestByAbbr(ABBR);
     verify(dataRequestService).sendRequest(LocalOffice.SCHEMA_NAME, LocalOffice.ENTITY_NAME,
@@ -198,7 +198,7 @@ class LocalOfficeSyncServiceTest {
   }
 
   @Test
-  void shouldNotSendRequestWhenAlreadyRequested() throws JsonProcessingException {
+  void shouldNotSendRequestWhenAlreadyRequested() {
     when(requestCacheService.isItemInCache(LocalOffice.ENTITY_NAME, ABBR)).thenReturn(true);
     service.requestByAbbr(ABBR);
     verify(dataRequestService, never()).sendRequest(LocalOffice.SCHEMA_NAME,
@@ -207,7 +207,7 @@ class LocalOfficeSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenSyncedBetweenRequests() throws JsonProcessingException {
+  void shouldSendRequestWhenSyncedBetweenRequests() {
     when(requestCacheService.isItemInCache(LocalOffice.ENTITY_NAME, ABBR)).thenReturn(false);
     service.requestByAbbr(ABBR);
     verify(requestCacheService).addItemToCache(eq(LocalOffice.ENTITY_NAME), eq(ABBR), any());
@@ -222,7 +222,7 @@ class LocalOfficeSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenRequestedDifferentAbbrs() throws JsonProcessingException {
+  void shouldSendRequestWhenRequestedDifferentAbbrs() {
     service.requestByAbbr(ABBR);
     service.requestByAbbr(ABBR_2);
 
@@ -233,7 +233,7 @@ class LocalOfficeSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestsWhenRequestedAbbrAndName() throws JsonProcessingException {
+  void shouldSendRequestsWhenRequestedAbbrAndName() {
     service.requestByAbbr(ABBR);
     service.requestByName(NAME);
 
@@ -245,8 +245,8 @@ class LocalOfficeSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenFirstRequestFails() throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldSendRequestWhenFirstRequestFails() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyString(), anyMap());
 
     service.requestByAbbr(ABBR);
@@ -257,14 +257,14 @@ class LocalOfficeSyncServiceTest {
   }
 
   @Test
-  void shouldCatchJsonProcessingExceptionIfThrown() throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldCatchJacksonExceptionIfThrown() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyString(), anyMap());
     assertDoesNotThrow(() -> service.requestByAbbr(ABBR));
   }
 
   @Test
-  void shouldThrowAnExceptionIfNotJsonProcessingException() throws JsonProcessingException {
+  void shouldThrowAnExceptionIfNotJacksonException() {
     IllegalStateException illegalStateException = new IllegalStateException("error");
     doThrow(illegalStateException).when(dataRequestService).sendRequest(anyString(), anyString(),
         anyMap());
