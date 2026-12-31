@@ -23,9 +23,6 @@ package uk.nhs.hee.tis.trainee.sync.service;
 
 import static uk.nhs.hee.tis.trainee.sync.service.FifoMessagingService.MESSAGE_GROUP_ID_HEADER;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +30,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 @Slf4j
 @Service
@@ -68,10 +68,9 @@ public class DataRequestService {
    * @param tableName The name of the table whose requested data belong to.
    * @param whereMap  The key-value map defining the requested table entry.
    * @return the message that was sent
-   * @throws JsonProcessingException Exception thrown when error occurs.
+   * @throws JacksonException Exception thrown when error occurs.
    */
-  public String sendRequest(String schema, String tableName, Map<String, String> whereMap)
-      throws JsonProcessingException {
+  public String sendRequest(String schema, String tableName, Map<String, String> whereMap) {
     String messageBody = makeJson(tableName, whereMap);
 
     String tisId = whereMap.values().toArray()[0].toString();
@@ -104,10 +103,9 @@ public class DataRequestService {
    * @param tableName The name of the table whose requested data belong to.
    * @param whereMap  The key-value map defining the requested table entry.
    * @return the message that was sent
-   * @throws JsonProcessingException Exception thrown when error occurs.
+   * @throws JacksonException Exception thrown when error occurs.
    */
-  public String sendRequest(String tableName, Map<String, String> whereMap)
-      throws JsonProcessingException {
+  public String sendRequest(String tableName, Map<String, String> whereMap) {
     return sendRequest(DEFAULT_SCHEMA, tableName, whereMap);
   }
 
@@ -117,10 +115,9 @@ public class DataRequestService {
    * @param tableName The name of the table whose requested data belong to.
    * @param whereMap  The key-value map defining the requested table entry.
    * @return A string in json format.
-   * @throws JsonProcessingException Exception thrown when error occurs.
+   * @throws JacksonException Exception thrown when error occurs.
    */
-  private String makeJson(String tableName, Map<String, String> whereMap)
-      throws JsonProcessingException {
+  private String makeJson(String tableName, Map<String, String> whereMap) {
     ObjectNode rootNode = objectMapper.createObjectNode();
     rootNode.put("table", tableName);
     whereMap.forEach(rootNode::put);

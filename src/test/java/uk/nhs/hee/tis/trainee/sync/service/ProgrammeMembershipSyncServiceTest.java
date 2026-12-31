@@ -43,7 +43,6 @@ import static org.mockito.Mockito.when;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.DELETE;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.LOOKUP;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.Map;
@@ -57,6 +56,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.mongodb.core.mapping.event.AfterSaveEvent;
+import tools.jackson.core.JacksonException;
 import uk.nhs.hee.tis.trainee.sync.mapper.ProgrammeMembershipMapperImpl;
 import uk.nhs.hee.tis.trainee.sync.model.Operation;
 import uk.nhs.hee.tis.trainee.sync.model.ProgrammeMembership;
@@ -170,7 +170,7 @@ class ProgrammeMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldRequestDataWhenLookupNotFound() throws JsonProcessingException {
+  void shouldRequestDataWhenLookupNotFound() {
     programmeMembershipRecord.setOperation(LOOKUP);
     when(repository.findById(ID)).thenReturn(Optional.empty());
 
@@ -300,7 +300,7 @@ class ProgrammeMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenNotAlreadyRequested() throws JsonProcessingException {
+  void shouldSendRequestWhenNotAlreadyRequested() {
     when(requestCacheService.isItemInCache(ProgrammeMembership.ENTITY_NAME, ID.toString()))
         .thenReturn(false);
     service.request(ID);
@@ -308,7 +308,7 @@ class ProgrammeMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldNotSendRequestWhenAlreadyRequested() throws JsonProcessingException {
+  void shouldNotSendRequestWhenAlreadyRequested() {
     when(requestCacheService.isItemInCache(ProgrammeMembership.ENTITY_NAME, ID.toString()))
         .thenReturn(true);
     service.request(ID);
@@ -317,7 +317,7 @@ class ProgrammeMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenSyncedBetweenRequests() throws JsonProcessingException {
+  void shouldSendRequestWhenSyncedBetweenRequests() {
     when(requestCacheService.isItemInCache(ProgrammeMembership.ENTITY_NAME, ID.toString()))
         .thenReturn(false);
     service.request(ID);
@@ -334,7 +334,7 @@ class ProgrammeMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenRequestedDifferentIds() throws JsonProcessingException {
+  void shouldSendRequestWhenRequestedDifferentIds() {
     service.request(ID);
     service.request(ID_2);
     verify(dataRequestService, atMostOnce()).sendRequest("ProgrammeMembership", whereMap);
@@ -342,8 +342,8 @@ class ProgrammeMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenFirstRequestFails() throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldSendRequestWhenFirstRequestFails() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyMap());
 
     service.request(ID);
@@ -354,14 +354,14 @@ class ProgrammeMembershipSyncServiceTest {
   }
 
   @Test
-  void shouldCatchJsonProcessingExceptionIfThrown() throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldCatchJacksonExceptionIfThrown() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyMap());
     assertDoesNotThrow(() -> service.request(ID));
   }
 
   @Test
-  void shouldThrowAnExceptionIfNotJsonProcessingException() throws JsonProcessingException {
+  void shouldThrowAnExceptionIfNotJacksonException() {
     IllegalStateException illegalStateException = new IllegalStateException("error");
     doThrow(illegalStateException).when(dataRequestService).sendRequest(anyString(),
         anyMap());

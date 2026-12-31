@@ -21,21 +21,22 @@
 
 package uk.nhs.hee.tis.trainee.sync.config;
 
-import com.fasterxml.jackson.annotation.JsonTypeInfo.As;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectMapper.DefaultTyping;
 import io.lettuce.core.RedisClient;
 import io.lettuce.core.RedisURI;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer;
 import org.springframework.cache.annotation.CachingConfigurerSupport;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
+import org.springframework.data.redis.cache.RedisCacheWriter;
+import org.springframework.data.redis.cache.RedisCacheWriter.RedisCacheWriterConfigurer;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
+import tools.jackson.databind.cfg.MapperBuilder;
 
 // TODO: check whether auto-config can be used, if not then doc why.
 @Configuration
@@ -94,7 +95,9 @@ public class RedisConfig extends CachingConfigurerSupport {
 
     RedisTemplate<String, String> redisTemplate = new RedisTemplate<>();
 
-    redisTemplate.setKeySerializer(new GenericJackson2JsonRedisSerializer());
+    redisTemplate.setKeySerializer(GenericJacksonJsonRedisSerializer.builder()
+        .enableUnsafeDefaultTyping()
+        .build());
 
     redisTemplate.setConnectionFactory(lettuceConnectionFactory);
 
@@ -108,15 +111,27 @@ public class RedisConfig extends CachingConfigurerSupport {
    */
   @Bean
   public RedisCacheConfiguration cacheConfiguration() {
-    ObjectMapper objectMapper = new ObjectMapper();
-    objectMapper
-        .activateDefaultTyping(objectMapper.getPolymorphicTypeValidator(), DefaultTyping.NON_FINAL,
-            As.PROPERTY)
-        .findAndRegisterModules();
     return RedisCacheConfiguration.defaultCacheConfig()
         .entryTtl(Duration.ofMinutes(dataTtl))
         //.disableCachingNullValues() - i.e. allow NULLs to be cached
         .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(
-            new GenericJackson2JsonRedisSerializer(objectMapper)));
+            GenericJacksonJsonRedisSerializer.builder()
+                .enableUnsafeDefaultTyping()
+                .enableSpringCacheNullValueSupport()
+                .customize(MapperBuilder::findAndAddModules)
+                .build()));
+  }
+
+  /**
+   * Keep cache updates and evictions visible before the calling operation returns.
+   *
+   * @param connectionFactory the Redis connection factory.
+   * @return the cache writer customizer.
+   */
+  @Bean
+  public RedisCacheManagerBuilderCustomizer cacheWriterCustomizer(
+      LettuceConnectionFactory connectionFactory) {
+    return builder -> builder.cacheWriter(
+        RedisCacheWriter.create(connectionFactory, RedisCacheWriterConfigurer::immediateWrites));
   }
 }

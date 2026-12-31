@@ -50,7 +50,6 @@ import static uk.nhs.hee.tis.trainee.sync.model.Operation.DELETE;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.LOAD;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.LOOKUP;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -62,6 +61,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.mongodb.core.mapping.event.AfterSaveEvent;
+import tools.jackson.core.JacksonException;
 import uk.nhs.hee.tis.trainee.sync.model.Dbc;
 import uk.nhs.hee.tis.trainee.sync.model.Operation;
 import uk.nhs.hee.tis.trainee.sync.model.Record;
@@ -140,8 +140,7 @@ class DbcSyncServiceTest {
   }
 
   @Test
-  void shouldRequestMissingDbcWhenOperationLookupAndDbcNotFound()
-      throws JsonProcessingException {
+  void shouldRequestMissingDbcWhenOperationLookupAndDbcNotFound() {
     dbc.getData().put("designatedBodyCode", DBC);
     dbc.setOperation(LOOKUP);
     when(repository.findById(DBC)).thenReturn(Optional.empty());
@@ -264,14 +263,14 @@ class DbcSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenNotAlreadyRequested() throws JsonProcessingException {
+  void shouldSendRequestWhenNotAlreadyRequested() {
     when(requestCacheService.isItemInCache(Dbc.ENTITY_NAME, DBC)).thenReturn(false);
     service.requestByDbc(DBC);
     verify(dataRequestService).sendRequest(Dbc.SCHEMA_NAME, Dbc.ENTITY_NAME, whereMap);
   }
 
   @Test
-  void shouldNotSendRequestWhenAlreadyRequested() throws JsonProcessingException {
+  void shouldNotSendRequestWhenAlreadyRequested() {
     when(requestCacheService.isItemInCache(Dbc.ENTITY_NAME, DBC)).thenReturn(true);
     service.requestByDbc(DBC);
     verify(dataRequestService, never()).sendRequest(Dbc.SCHEMA_NAME, Dbc.ENTITY_NAME, whereMap);
@@ -279,7 +278,7 @@ class DbcSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenSyncedBetweenRequests() throws JsonProcessingException {
+  void shouldSendRequestWhenSyncedBetweenRequests() {
     when(requestCacheService.isItemInCache(Dbc.ENTITY_NAME, DBC)).thenReturn(false);
     service.requestByDbc(DBC);
     verify(requestCacheService).addItemToCache(eq(Dbc.ENTITY_NAME), eq(DBC), any());
@@ -293,7 +292,7 @@ class DbcSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenRequestedDifferentIds() throws JsonProcessingException {
+  void shouldSendRequestWhenRequestedDifferentIds() {
     service.requestByDbc(DBC);
     service.requestByDbc(DBC_2);
 
@@ -304,8 +303,8 @@ class DbcSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenFirstRequestFails() throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldSendRequestWhenFirstRequestFails() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyString(), anyMap());
 
     service.requestByDbc(DBC);
@@ -315,7 +314,7 @@ class DbcSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestByAbbrWhenNotAlreadyRequested() throws JsonProcessingException {
+  void shouldSendRequestByAbbrWhenNotAlreadyRequested() {
     when(requestCacheService.isItemInCache(Dbc.ENTITY_NAME, ABBR)).thenReturn(false);
     service.requestByAbbr(ABBR);
     Map<String, String> whereAbbrMap = Map.of("abbr", ABBR);
@@ -323,14 +322,14 @@ class DbcSyncServiceTest {
   }
 
   @Test
-  void shouldCatchJsonProcessingExceptionIfThrown() throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldCatchJacksonExceptionIfThrown() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyString(), anyMap());
     assertDoesNotThrow(() -> service.requestByDbc(DBC));
   }
 
   @Test
-  void shouldThrowAnExceptionIfNotJsonProcessingException() throws JsonProcessingException {
+  void shouldThrowAnExceptionIfNotJacksonException() {
     IllegalStateException illegalStateException = new IllegalStateException("error");
     doThrow(illegalStateException).when(dataRequestService).sendRequest(anyString(), anyString(),
         anyMap());

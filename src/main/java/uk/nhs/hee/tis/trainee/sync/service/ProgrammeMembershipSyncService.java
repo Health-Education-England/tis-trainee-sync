@@ -24,7 +24,6 @@ package uk.nhs.hee.tis.trainee.sync.service;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.DELETE;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.LOOKUP;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.Map;
@@ -37,6 +36,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.mongodb.core.mapping.event.AfterSaveEvent;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 import uk.nhs.hee.tis.trainee.sync.mapper.ProgrammeMembershipMapper;
 import uk.nhs.hee.tis.trainee.sync.model.ProgrammeMembership;
 import uk.nhs.hee.tis.trainee.sync.model.Record;
@@ -161,7 +161,7 @@ public class ProgrammeMembershipSyncService implements SyncService {
         requestCacheService.addItemToCache(ProgrammeMembership.ENTITY_NAME, uuidString,
             dataRequestService.sendRequest(ProgrammeMembership.ENTITY_NAME,
                 Map.of("uuid", uuidString)));
-      } catch (JsonProcessingException e) {
+      } catch (JacksonException e) {
         log.error("Error while trying to request a ProgrammeMembership", e);
       }
     } else {

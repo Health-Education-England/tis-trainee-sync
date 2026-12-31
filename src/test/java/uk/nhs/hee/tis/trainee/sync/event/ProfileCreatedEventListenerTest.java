@@ -25,13 +25,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.validation.ConstraintViolationException;
 import java.util.Collections;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.validation.ValidationAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.validation.autoconfigure.ValidationAutoConfiguration;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.nhs.hee.tis.trainee.sync.service.DataRequestService;
@@ -47,7 +46,7 @@ class ProfileCreatedEventListenerTest {
   private DataRequestService requestService;
 
   @Test
-  void shouldRequestPersonWhenEventHasId() throws JsonProcessingException {
+  void shouldRequestPersonWhenEventHasId() {
     ProfileCreatedEvent event = new ProfileCreatedEvent();
     event.setTraineeTisId("10");
 

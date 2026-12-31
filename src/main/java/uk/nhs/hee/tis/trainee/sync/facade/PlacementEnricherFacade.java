@@ -24,8 +24,6 @@ package uk.nhs.hee.tis.trainee.sync.facade;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.DELETE;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.LOAD;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -37,6 +35,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import uk.nhs.hee.tis.trainee.sync.model.Grade;
 import uk.nhs.hee.tis.trainee.sync.model.Placement;
 import uk.nhs.hee.tis.trainee.sync.model.PlacementSite;
@@ -143,6 +143,7 @@ public class PlacementEnricherFacade {
    * Sync an enriched placement with the placement as the starting object.
    *
    * @param placement The placement to enrich.
+   * @throws JacksonException if related data cannot be serialized.
    */
   public void enrich(Placement placement) {
     boolean doSync;
@@ -345,13 +346,9 @@ public class PlacementEnricherFacade {
     }
 
     if (isEnriched) {
-      try {
-        String string = objectMapper.writeValueAsString(otherSitesData);
-        Map<String, String> placementData = placement.getData();
-        placementData.put(PLACEMENT_DATA_OTHER_SITES, string);
-      } catch (JsonProcessingException e) {
-        throw new RuntimeException("Unable to process other sites data.", e);
-      }
+      String string = objectMapper.writeValueAsString(otherSitesData);
+      Map<String, String> placementData = placement.getData();
+      placementData.put(PLACEMENT_DATA_OTHER_SITES, string);
     }
 
     return isEnriched;
@@ -391,13 +388,9 @@ public class PlacementEnricherFacade {
     }
 
     if (isEnriched) {
-      try {
-        String string = objectMapper.writeValueAsString(otherSpecialtiesData);
-        Map<String, String> placementData = placement.getData();
-        placementData.put(PLACEMENT_DATA_OTHER_SPECIALTIES_NAME, string);
-      } catch (JsonProcessingException e) {
-        throw new RuntimeException("Unable to process other specialties data.", e);
-      }
+      String string = objectMapper.writeValueAsString(otherSpecialtiesData);
+      Map<String, String> placementData = placement.getData();
+      placementData.put(PLACEMENT_DATA_OTHER_SPECIALTIES_NAME, string);
     }
 
     return isEnriched;

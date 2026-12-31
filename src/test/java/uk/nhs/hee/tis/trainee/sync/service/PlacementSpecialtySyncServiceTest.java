@@ -46,7 +46,6 @@ import static uk.nhs.hee.tis.trainee.sync.model.Operation.DELETE;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.LOOKUP;
 import static uk.nhs.hee.tis.trainee.sync.model.PlacementSpecialty.ENTITY_NAME;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -59,6 +58,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.mongodb.core.mapping.event.AfterSaveEvent;
+import tools.jackson.core.JacksonException;
 import uk.nhs.hee.tis.trainee.sync.model.Operation;
 import uk.nhs.hee.tis.trainee.sync.model.PlacementSpecialty;
 import uk.nhs.hee.tis.trainee.sync.model.Record;
@@ -260,8 +260,7 @@ class PlacementSpecialtySyncServiceTest {
   }
 
   @Test
-  void shouldRequestMissingPlacementWhenOperationLookupAndPlacementNotFound()
-      throws JsonProcessingException {
+  void shouldRequestMissingPlacementWhenOperationLookupAndPlacementNotFound() {
     placementSpecialty.getData().put("placementId", PLACEMENT_ID_1);
     placementSpecialty.setOperation(LOOKUP);
     when(repository.findById(PLACEMENT_SPECIALTY_ID)).thenReturn(Optional.empty());
@@ -443,7 +442,7 @@ class PlacementSpecialtySyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenNotAlreadyRequested() throws JsonProcessingException {
+  void shouldSendRequestWhenNotAlreadyRequested() {
     when(requestCacheService.isItemInCache(ENTITY_NAME, PLACEMENT_ID_1))
         .thenReturn(false);
     service.request(PLACEMENT_ID_1);
@@ -451,7 +450,7 @@ class PlacementSpecialtySyncServiceTest {
   }
 
   @Test
-  void shouldNotSendRequestWhenAlreadyRequested() throws JsonProcessingException {
+  void shouldNotSendRequestWhenAlreadyRequested() {
     when(requestCacheService.isItemInCache(ENTITY_NAME, PLACEMENT_ID_1))
         .thenReturn(true);
     service.request(PLACEMENT_ID_1);
@@ -460,7 +459,7 @@ class PlacementSpecialtySyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenSyncedBetweenRequests() throws JsonProcessingException {
+  void shouldSendRequestWhenSyncedBetweenRequests() {
     when(requestCacheService.isItemInCache(ENTITY_NAME, PLACEMENT_ID_1))
         .thenReturn(false);
     service.request(PLACEMENT_ID_1);
@@ -478,7 +477,7 @@ class PlacementSpecialtySyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenRequestedDifferentIds() throws JsonProcessingException {
+  void shouldSendRequestWhenRequestedDifferentIds() {
     service.request(PLACEMENT_ID_1);
     service.request("140");
     verify(dataRequestService, atMostOnce()).sendRequest("PlacementSpecialty", whereMap);
@@ -486,8 +485,8 @@ class PlacementSpecialtySyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenFirstRequestFails() throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldSendRequestWhenFirstRequestFails() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyMap());
 
     service.request(PLACEMENT_ID_1);
@@ -498,14 +497,14 @@ class PlacementSpecialtySyncServiceTest {
   }
 
   @Test
-  void shouldCatchJsonProcessingExceptionIfThrown() throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldCatchJacksonExceptionIfThrown() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyMap());
     assertDoesNotThrow(() -> service.request(PLACEMENT_ID_1));
   }
 
   @Test
-  void shouldThrowAnExceptionIfNotJsonProcessingException() throws JsonProcessingException {
+  void shouldThrowAnExceptionIfNotJacksonException() {
     IllegalStateException illegalStateException = new IllegalStateException("error");
     doThrow(illegalStateException).when(dataRequestService).sendRequest(anyString(),
         anyMap());

@@ -48,9 +48,6 @@ import static uk.nhs.hee.tis.trainee.sync.event.UserDesignatedBodyEventListener.
 import static uk.nhs.hee.tis.trainee.sync.event.UserRoleEventListener.USER_ROLE_ROLE_NAME;
 import static uk.nhs.hee.tis.trainee.sync.event.UserRoleEventListener.USER_ROLE_USER_NAME;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.lang.reflect.Field;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -69,6 +66,8 @@ import org.mockito.Mockito;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.util.ReflectionUtils;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import uk.nhs.hee.tis.trainee.sync.dto.ProgrammeMembershipEventDto;
 import uk.nhs.hee.tis.trainee.sync.mapper.AggregateMapper;
 import uk.nhs.hee.tis.trainee.sync.mapper.AggregateMapperImpl;
@@ -247,8 +246,7 @@ class ProgrammeMembershipEnricherFacadeTest {
   }
 
   @Test
-  void shouldEnrichProgrammeMembershipWhenProgrammeAndCurriculumAndSpecialtyExist()
-      throws JsonProcessingException {
+  void shouldEnrichProgrammeMembershipWhenProgrammeAndCurriculumAndSpecialtyExist() {
     ProgrammeMembership programmeMembership
         = buildEnrichableProgrammeMembershipWithAllMocksEnabled();
 
@@ -342,8 +340,7 @@ class ProgrammeMembershipEnricherFacadeTest {
   }
 
   @Test
-  void shouldEnrichProgrammeMembershipWhenResponsibleOfficerHeeUserNotExist()
-      throws JsonProcessingException {
+  void shouldEnrichProgrammeMembershipWhenResponsibleOfficerHeeUserNotExist() {
     final ProgrammeMembership programmeMembership
         = buildEnrichableProgrammeMembershipWithAllMocksEnabled();
 
@@ -365,8 +362,7 @@ class ProgrammeMembershipEnricherFacadeTest {
   }
 
   @Test
-  void shouldEnrichProgrammeMembershipWhenResponsibleOfficerNotExist()
-      throws JsonProcessingException {
+  void shouldEnrichProgrammeMembershipWhenResponsibleOfficerNotExist() {
     final ProgrammeMembership programmeMembership
         = buildEnrichableProgrammeMembershipWithAllMocksEnabled();
 
@@ -389,8 +385,7 @@ class ProgrammeMembershipEnricherFacadeTest {
   }
 
   @Test
-  void shouldEnrichProgrammeMembershipWhenUserDesignatedBodyNotExist()
-      throws JsonProcessingException {
+  void shouldEnrichProgrammeMembershipWhenUserDesignatedBodyNotExist() {
     final ProgrammeMembership programmeMembership
         = buildEnrichableProgrammeMembershipWithAllMocksEnabled();
 
@@ -414,8 +409,7 @@ class ProgrammeMembershipEnricherFacadeTest {
   }
 
   @Test
-  void shouldEnrichProgrammeMembershipWithFirstResponsibleOfficerIfMultiple()
-      throws JsonProcessingException {
+  void shouldEnrichProgrammeMembershipWithFirstResponsibleOfficerIfMultiple() {
     final ProgrammeMembership programmeMembership
         = buildEnrichableProgrammeMembershipWithAllMocksEnabled();
 

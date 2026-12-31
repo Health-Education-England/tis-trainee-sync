@@ -42,13 +42,13 @@ import static org.mockito.Mockito.when;
 import static uk.nhs.hee.tis.trainee.sync.event.HeeUserEventListener.HEE_USER_NAME;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.DELETE;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import tools.jackson.core.JacksonException;
 import uk.nhs.hee.tis.trainee.sync.model.HeeUser;
 import uk.nhs.hee.tis.trainee.sync.model.Operation;
 import uk.nhs.hee.tis.trainee.sync.model.Record;
@@ -197,14 +197,14 @@ class HeeUserSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenNotAlreadyRequested() throws JsonProcessingException {
+  void shouldSendRequestWhenNotAlreadyRequested() {
     when(requestCacheService.isItemInCache(HeeUser.ENTITY_NAME, NAME)).thenReturn(false);
     service.request(NAME);
     verify(dataRequestService).sendRequest("HeeUser", whereMap);
   }
 
   @Test
-  void shouldNotSendRequestWhenAlreadyRequested() throws JsonProcessingException {
+  void shouldNotSendRequestWhenAlreadyRequested() {
     when(requestCacheService.isItemInCache(HeeUser.ENTITY_NAME, NAME)).thenReturn(true);
     service.request(NAME);
     verify(dataRequestService, never()).sendRequest("HeeUser", whereMap);
@@ -212,7 +212,7 @@ class HeeUserSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenSyncedBetweenRequests() throws JsonProcessingException {
+  void shouldSendRequestWhenSyncedBetweenRequests() {
     when(requestCacheService.isItemInCache(HeeUser.ENTITY_NAME, NAME)).thenReturn(false);
     service.request(NAME);
     verify(requestCacheService).addItemToCache(eq(HeeUser.ENTITY_NAME), eq(NAME), any());
@@ -226,7 +226,7 @@ class HeeUserSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenRequestedDifferentIds() throws JsonProcessingException {
+  void shouldSendRequestWhenRequestedDifferentIds() {
     service.request(NAME);
     service.request(NAME_2);
 
@@ -235,8 +235,8 @@ class HeeUserSyncServiceTest {
   }
 
   @Test
-  void shouldSendRequestWhenFirstRequestFails() throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldSendRequestWhenFirstRequestFails() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyMap());
 
     service.request(NAME);
@@ -246,14 +246,14 @@ class HeeUserSyncServiceTest {
   }
 
   @Test
-  void shouldCatchJsonProcessingExceptionIfThrown() throws JsonProcessingException {
-    doThrow(JsonProcessingException.class).when(dataRequestService)
+  void shouldCatchJacksonExceptionIfThrown() {
+    doThrow(JacksonException.class).when(dataRequestService)
         .sendRequest(anyString(), anyMap());
     assertDoesNotThrow(() -> service.request(NAME));
   }
 
   @Test
-  void shouldThrowAnExceptionIfNotJsonProcessingException() throws JsonProcessingException {
+  void shouldThrowAnExceptionIfNotJacksonException() {
     IllegalStateException illegalStateException = new IllegalStateException("error");
     doThrow(illegalStateException).when(dataRequestService).sendRequest(anyString(),
         anyMap());

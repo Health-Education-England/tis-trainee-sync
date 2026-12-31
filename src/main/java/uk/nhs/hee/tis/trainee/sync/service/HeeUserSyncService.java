@@ -24,11 +24,11 @@ package uk.nhs.hee.tis.trainee.sync.service;
 import static uk.nhs.hee.tis.trainee.sync.event.HeeUserEventListener.HEE_USER_NAME;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.DELETE;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.Map;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 import uk.nhs.hee.tis.trainee.sync.model.HeeUser;
 import uk.nhs.hee.tis.trainee.sync.model.Record;
 import uk.nhs.hee.tis.trainee.sync.repository.HeeUserRepository;
@@ -95,7 +95,7 @@ public class HeeUserSyncService implements SyncService {
       try {
         requestCacheService.addItemToCache(HeeUser.ENTITY_NAME, name,
             dataRequestService.sendRequest(HeeUser.ENTITY_NAME, Map.of(HEE_USER_NAME, name)));
-      } catch (JsonProcessingException e) {
+      } catch (JacksonException e) {
         log.error("Error while trying to request a HEE user", e);
       }
     } else {

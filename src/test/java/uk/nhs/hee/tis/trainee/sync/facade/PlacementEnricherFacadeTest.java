@@ -33,10 +33,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.core.JsonGenerationException;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -50,6 +46,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.core.exc.StreamWriteException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import uk.nhs.hee.tis.trainee.sync.model.Grade;
 import uk.nhs.hee.tis.trainee.sync.model.Operation;
 import uk.nhs.hee.tis.trainee.sync.model.Placement;
@@ -698,7 +697,7 @@ class PlacementEnricherFacadeTest {
   }
 
   @Test
-  void shouldStillEnrichPlacementWhenNoOtherSites() throws JsonProcessingException {
+  void shouldStillEnrichPlacementWhenNoOtherSites() {
     Placement placement = new Placement();
     placement.setTisId(PLACEMENT_1_ID);
 
@@ -721,7 +720,7 @@ class PlacementEnricherFacadeTest {
   }
 
   @Test
-  void shouldStillEnrichPlacementWhenOtherSiteMissingSiteId() throws JsonProcessingException {
+  void shouldStillEnrichPlacementWhenOtherSiteMissingSiteId() {
     Placement placement = new Placement();
     placement.setTisId(PLACEMENT_1_ID);
 
@@ -773,8 +772,7 @@ class PlacementEnricherFacadeTest {
   }
 
   @Test
-  void shouldStillEnrichPlacementWhenOtherSiteExistsButHasNoSiteLocation()
-      throws JsonProcessingException {
+  void shouldStillEnrichPlacementWhenOtherSiteExistsButHasNoSiteLocation() {
     Placement placement = new Placement();
     placement.setTisId(PLACEMENT_1_ID);
 
@@ -817,8 +815,7 @@ class PlacementEnricherFacadeTest {
   }
 
   @Test
-  void shouldStillEnrichPlacementWhenOtherSiteExistsButHasNoSiteKnownAs()
-      throws JsonProcessingException {
+  void shouldStillEnrichPlacementWhenOtherSiteExistsButHasNoSiteKnownAs() {
     Placement placement = new Placement();
     placement.setTisId(PLACEMENT_1_ID);
 
@@ -861,7 +858,7 @@ class PlacementEnricherFacadeTest {
   }
 
   @Test
-  void shouldThrowExceptionWhenOtherSiteNotReadable() throws JsonProcessingException {
+  void shouldThrowExceptionWhenOtherSiteNotReadable() {
     Placement placement = new Placement();
     placement.setTisId(PLACEMENT_1_ID);
 
@@ -883,13 +880,13 @@ class PlacementEnricherFacadeTest {
     when(siteService.findById(SITE_1_ID)).thenReturn(Optional.of(site));
 
     when(objectMapper.writeValueAsString(any())).thenThrow(
-        new JsonGenerationException("Unit test exception.", null, null));
+        new StreamWriteException(null, "Unit test exception."));
 
-    assertThrows(RuntimeException.class, () -> enricher.enrich(placement));
+    assertThrows(StreamWriteException.class, () -> enricher.enrich(placement));
   }
 
   @Test
-  void shouldEnrichPlacementWhenOtherSiteExists() throws JsonProcessingException {
+  void shouldEnrichPlacementWhenOtherSiteExists() {
     Placement placement = new Placement();
     placement.setTisId(PLACEMENT_1_ID);
 
@@ -933,7 +930,7 @@ class PlacementEnricherFacadeTest {
   }
 
   @Test
-  void shouldEnrichPlacementWhenMultipleOtherSitesExist() throws JsonProcessingException {
+  void shouldEnrichPlacementWhenMultipleOtherSitesExist() {
     Placement placement = new Placement();
     placement.setTisId(PLACEMENT_1_ID);
 
@@ -1004,7 +1001,7 @@ class PlacementEnricherFacadeTest {
   }
 
   @Test
-  void shouldEnrichPlacementWhenDuplicateOtherSitesExist() throws JsonProcessingException {
+  void shouldEnrichPlacementWhenDuplicateOtherSitesExist() {
     Placement placement = new Placement();
     placement.setTisId(PLACEMENT_1_ID);
 
@@ -1192,8 +1189,7 @@ class PlacementEnricherFacadeTest {
   }
 
   @Test
-  void shouldEnrichPrimaryAndSubAndOtherPlacementSpecialtiesFromPlacement()
-      throws JsonProcessingException {
+  void shouldEnrichPrimaryAndSubAndOtherPlacementSpecialtiesFromPlacement() {
     Specialty specialty1 = new Specialty();
     specialty1.setTisId(SPECIALTY_1_ID);
     specialty1.setData(Map.of(
@@ -1317,8 +1313,7 @@ class PlacementEnricherFacadeTest {
   }
 
   @Test
-  void shouldNotEnrichPlacementOtherSpecialtyWhenSpecialtyNameIsNull()
-      throws JsonProcessingException {
+  void shouldNotEnrichPlacementOtherSpecialtyWhenSpecialtyNameIsNull() {
     Specialty specialty1 = new Specialty();
     specialty1.setTisId(SPECIALTY_1_ID);
     specialty1.setData(Map.of(

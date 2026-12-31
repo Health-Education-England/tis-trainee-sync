@@ -43,10 +43,6 @@ import static uk.nhs.hee.tis.trainee.sync.model.Operation.INSERT;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.LOAD;
 import static uk.nhs.hee.tis.trainee.sync.model.Operation.UPDATE;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -81,6 +77,8 @@ import software.amazon.awssdk.services.sns.SnsClient;
 import software.amazon.awssdk.services.sns.model.MessageAttributeValue;
 import software.amazon.awssdk.services.sns.model.PublishRequest;
 import software.amazon.awssdk.services.sns.model.SnsException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import uk.nhs.hee.tis.trainee.sync.config.EventNotificationProperties;
 import uk.nhs.hee.tis.trainee.sync.config.EventNotificationProperties.SnsRoute;
 import uk.nhs.hee.tis.trainee.sync.dto.AggregateProgrammeMembershipDto;
@@ -178,12 +176,10 @@ class TcsSyncServiceTest {
     ReflectionUtils.setField(field, mapper, new TraineeDetailsUtil());
 
     objectMapper = new ObjectMapper();
-    objectMapper.registerModule(new JavaTimeModule());
 
     restTemplate = mock(RestTemplate.class);
     personService = mock(PersonService.class);
     snsClient = mock(SnsClient.class);
-    ObjectMapper objectMapper = new ObjectMapper();
     EventNotificationProperties eventNotificationProperties
         = new EventNotificationProperties(DELETE_PLACEMENT_EVENT_ARN,
         DELETE_PROGRAMME_MEMBERSHIP_EVENT_ARN, UPDATE_CONDITIONS_OF_JOINING_EVENT_ARN,
@@ -350,7 +346,7 @@ class TcsSyncServiceTest {
   @ParameterizedTest(
       name = "Should update contact details when operation is {0} and table is ContactDetails")
   @EnumSource(value = Operation.class, names = {"LOAD", "INSERT", "UPDATE", "DELETE"})
-  void shouldUpdateContactDetails(Operation operation) throws JsonProcessingException {
+  void shouldUpdateContactDetails(Operation operation) {
     recrd.setTable("ContactDetails");
     recrd.setOperation(operation);
     recrd.setData(data);
@@ -383,7 +379,7 @@ class TcsSyncServiceTest {
   @ParameterizedTest(
       name = "Should update GDC details when operation is {0} and table is GdcDetails")
   @EnumSource(value = Operation.class, names = {"LOAD", "INSERT", "UPDATE", "DELETE"})
-  void shouldUpdateGdcDetails(Operation operation) throws JsonProcessingException {
+  void shouldUpdateGdcDetails(Operation operation) {
     Map<String, String> data = new HashMap<>();
     data.put("gdcNumber", "gdcNumberValue");
     data.put("gdcStatus", "gdcStatusValue");
@@ -420,7 +416,7 @@ class TcsSyncServiceTest {
   @ParameterizedTest(
       name = "Should update GMC details when operation is {0} and table is GmcDetails")
   @EnumSource(value = Operation.class, names = {"LOAD", "INSERT", "UPDATE", "DELETE"})
-  void shouldUpdateGmcDetails(Operation operation) throws JsonProcessingException {
+  void shouldUpdateGmcDetails(Operation operation) {
     Map<String, String> data = new HashMap<>();
     data.put("gmcNumber", "gmcNumberValue");
     data.put("gmcStatus", "gmcStatusValue");
@@ -457,7 +453,7 @@ class TcsSyncServiceTest {
   @ParameterizedTest(
       name = "Should update person owner when operation is {0} and table is PersonOwner")
   @EnumSource(value = Operation.class, names = {"LOAD", "INSERT", "UPDATE", "DELETE"})
-  void shouldUpdatePersonOwnerInfo(Operation operation) throws JsonProcessingException {
+  void shouldUpdatePersonOwnerInfo(Operation operation) {
     Map<String, String> data = new HashMap<>();
     data.put("owner", "personOwnerValue");
 
@@ -493,7 +489,7 @@ class TcsSyncServiceTest {
   @ParameterizedTest(
       name = "Should update personal info when operation is {0} and table is PersonalDetails")
   @EnumSource(value = Operation.class, names = {"LOAD", "INSERT", "UPDATE", "DELETE"})
-  void shouldUpdatePersonalInfo(Operation operation) throws JsonProcessingException {
+  void shouldUpdatePersonalInfo(Operation operation) {
     Map<String, String> data = new HashMap<>();
     data.put("dateOfBirth", "1978-03-23");
     data.put("gender", "genderValue");
@@ -564,7 +560,7 @@ class TcsSyncServiceTest {
   @ParameterizedTest(
       name = "Should patch placements when operation is {0} and table is Placement")
   @EnumSource(value = Operation.class, names = {"LOAD", "INSERT", "UPDATE"})
-  void shouldPatchPlacements(Operation operation) throws JsonProcessingException {
+  void shouldPatchPlacements(Operation operation) {
     Set<Map<String, String>> otherSites = Set.of(Map.of(
             "name", "nameValue1",
             "siteKnownAs", "siteKnownAsValue1",
@@ -648,7 +644,7 @@ class TcsSyncServiceTest {
   @ParameterizedTest(
       name = "Should patch placements when operation is {0} and table is Placement")
   @EnumSource(value = Operation.class, names = {"LOAD", "INSERT", "UPDATE"})
-  void shouldPatchProgrammeMemberships(Operation operation) throws JsonProcessingException {
+  void shouldPatchProgrammeMemberships(Operation operation) {
     Set<Map<String, String>> curricula = Set.of(Map.of(
         "id", "curriculumIdValue",
         "name", "curriculumNameValue",
@@ -811,8 +807,7 @@ class TcsSyncServiceTest {
 
   @ParameterizedTest(name = "Should issue update event when operation is Delete and table is {0}")
   @ValueSource(strings = {TABLE_PLACEMENT, TABLE_PROGRAMME_MEMBERSHIP})
-  void shouldIssueEventForSpecifiedTablesWhenOperationDelete(String table)
-      throws JsonProcessingException {
+  void shouldIssueEventForSpecifiedTablesWhenOperationDelete(String table) {
     Map<String, String> data = Map.of("traineeId", "traineeIdValue");
 
     recrd.setTable(table);
@@ -867,8 +862,7 @@ class TcsSyncServiceTest {
 
   @ParameterizedTest(name = "Should issue update event when operation is {0} and table is {1}")
   @MethodSource("provideOnlyUpdateParameters")
-  void shouldIssueEventForSpecifiedTablesWhenOperationUpdate(Operation operation, String table)
-      throws JsonProcessingException {
+  void shouldIssueEventForSpecifiedTablesWhenOperationUpdate(Operation operation, String table) {
     Map<String, String> data = Map.of("traineeId", "traineeIdValue");
 
     recrd.setTable(table);
@@ -895,8 +889,7 @@ class TcsSyncServiceTest {
   @ParameterizedTest(name = "Should issue event with tisTrigger, tisTriggerDetail when {0}")
   @NullAndEmptySource
   @ValueSource(strings = "some value")
-  void shouldIssueEventWithTisTriggerIfAvailable(String tisTrigger)
-      throws JsonProcessingException {
+  void shouldIssueEventWithTisTriggerIfAvailable(String tisTrigger) {
     Map<String, String> thisData = Map.of("traineeId", "traineeIdValue");
 
     recrd.setTable(TABLE_GMC_DETAILS);
@@ -980,8 +973,7 @@ class TcsSyncServiceTest {
   }
 
   @Test
-  void shouldIssueEventForProgrammeMembershipConditionsOfJoining()
-      throws JsonProcessingException {
+  void shouldIssueEventForProgrammeMembershipConditionsOfJoining() {
     ProgrammeMembershipEventDto programmeMembershipEventDto = new ProgrammeMembershipEventDto();
     AggregateProgrammeMembershipDto aggregatePmDto = new AggregateProgrammeMembershipDto();
     aggregatePmDto.setTisId("idValue");

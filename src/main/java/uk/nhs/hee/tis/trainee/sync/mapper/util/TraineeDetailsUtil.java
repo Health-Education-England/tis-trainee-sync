@@ -21,9 +21,6 @@
 
 package uk.nhs.hee.tis.trainee.sync.mapper.util;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -35,9 +32,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
-import org.mapstruct.Named;
 import org.mapstruct.Qualifier;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 @Slf4j
@@ -107,7 +106,7 @@ public class TraineeDetailsUtil {
       try {
         curricula = mapper.readValue(data.get("curricula"), new TypeReference<>() {
         });
-      } catch (JsonProcessingException e) {
+      } catch (JacksonException e) {
         log.error("Badly formed curricula JSON in {}", data);
       }
     }
@@ -131,7 +130,7 @@ public class TraineeDetailsUtil {
         conditionsOfJoining = mapper.readValue(data.get("conditionsOfJoining"),
             new TypeReference<>() {
             });
-      } catch (JsonProcessingException e) {
+      } catch (JacksonException e) {
         log.error("Badly formed Conditions of joining JSON in {}", data);
       }
     }
@@ -155,7 +154,7 @@ public class TraineeDetailsUtil {
         responsibleOfficer = mapper.readValue(data.get("responsibleOfficer"),
             new TypeReference<>() {
             });
-      } catch (JsonProcessingException e) {
+      } catch (JacksonException e) {
         log.error("Badly formed Responsible officer JSON in {}", data);
       }
     }
@@ -178,7 +177,7 @@ public class TraineeDetailsUtil {
       try {
         otherSites = mapper.readValue(data.get("otherSites"), new TypeReference<>() {
         });
-      } catch (JsonProcessingException e) {
+      } catch (JacksonException e) {
         log.error("Badly formed other sites JSON in {}", data);
       }
     }
@@ -201,7 +200,7 @@ public class TraineeDetailsUtil {
       try {
         otherSpecialties = mapper.readValue(data.get("otherSpecialties"), new TypeReference<>() {
         });
-      } catch (JsonProcessingException e) {
+      } catch (JacksonException e) {
         log.error("Badly formed other specialties JSON in {}", data);
       }
     }
